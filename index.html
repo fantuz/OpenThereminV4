@@ -80,6 +80,21 @@ input{display:block;margin:6px 0;width:100%;height:32px;cursor:pointer;accent-co
 .project-links .star:hover svg,.project-links .star:focus-visible svg{fill:#ffc544;stroke:#513900}
 @media(max-width:740px){.project-links .star span span{display:none}}
 @media(max-width:490px){header .brand span{display:none}.project-links{gap:14px;font-size:14px}}
+.project-highlights{container-type:inline-size;display:block;margin:0;padding:30px 0 36px;border-top:1px solid currentColor;color:inherit}
+.project-highlights h2{display:flex;align-items:center;gap:11px;margin:0 0 21px;font-size:clamp(23px,2.4vw,32px);font-weight:650;line-height:1.12;letter-spacing:-.045em}
+.project-highlights h2::before{content:"";width:23px;height:6px;background:#fb6337;flex:none}
+.project-highlights ul{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin:0;padding:0}
+.project-highlights li{display:block;margin:0;padding:0;min-width:0}
+.project-highlights h3{margin:0 0 6px;font-size:17px;font-weight:650;line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+.project-highlights p{margin:0;max-width:65ch;font-size:15px;line-height:1.45;letter-spacing:-.01em;color:#50514d;text-wrap:pretty}
+@container (max-width:1050px){
+  .project-highlights ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-highlights li:first-child{grid-column:1/-1}
+}
+@container (max-width:600px){
+  .project-highlights ul{grid-template-columns:1fr;gap:17px}
+  .project-highlights h3{margin-bottom:3px}
+}
 </style>
 </head>
 <body>
@@ -162,6 +177,16 @@ input{display:block;margin:6px 0;width:100%;height:32px;cursor:pointer;accent-co
 </div>
 <p class="note">Illustrative model with the V4 reference frequencies. Hand positions and response curves are simulated. The browser plays a sine wave through Web Audio. No hardware or microphone is needed.</p>
 <noscript>Enable JavaScript to adjust the signals and hear the tone.</noscript>
+</section>
+<section class="project-highlights" aria-labelledby="highlights-title">
+  <h2 id="highlights-title">On the instrument</h2>
+  <ul>
+    <li><h3>Shift the playing range</h3><p>Turn the register knob to play an octave higher or lower, then return it to centre for the original range.</p></li>
+    <li><h3>Tune or mute with one button</h3><p>Tap to mute between songs. Hold to recalibrate the antennas. The blue light tells you when the instrument is ready.</p></li>
+    <li><h3>Match your synthesiser</h3><p>Build the firmware for 1 V per octave or linear Hz/V control. For audio alone, you can disable the control-voltage output.</p></li>
+    <li><h3>Eight waveforms in flash</h3><p>The eight 1,024-sample tables occupy 16 KiB of flash, keeping them out of the board’s limited working memory.</p></li>
+    <li><h3>A sample every 32 µs</h3><p>The oscillator uses fixed-point arithmetic to generate 31,250 audio samples per second on a 16 MHz Arduino.</p></li>
+  </ul>
 </section>
 <section class="journal" id="board">
 <h2>Inside the V4</h2>
