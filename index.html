@@ -74,10 +74,13 @@ input{display:block;margin:6px 0;width:100%;height:32px;cursor:pointer;accent-co
 .credit{margin-top:20px}.end .credit a{font-size:inherit;font-weight:500;margin:0;display:inline}
 @media(max-width:860px){h1{font-size:min(13vw,83px)}.console{grid-template-columns:1fr;gap:28px}.controls{gap:14px}.scope{font-size:13px}.scope svg{height:54px}}
 @media(max-width:420px){.console{padding:19px 15px}.scope .row{font-size:12px;gap:5px}.math{padding:11px}}
+.project-links{display:flex;align-items:center;gap:20px;white-space:nowrap}
+.project-links a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:490px){header .brand span{display:none}.project-links{gap:14px;font-size:14px}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b> <span>/ &nbsp; Browser Studio</span></a><a href="https://github.com/fantuz/OpenThereminV4">GitHub ↗</a></header>
+<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b> <span>/ &nbsp; Browser Studio</span></a><nav class="project-links" aria-label="Project links"><a href="https://github.com/fantuz/OpenThereminV4">GitHub ↗</a><a href="https://github.com/fantuz" rel="me" aria-label="Follow me on GitHub">Follow me ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><div class="tag">Instrument guide · Open hardware</div>
