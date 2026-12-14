@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenTheremin V4 · fantuz</title>
+<meta name="description" content="Explore the two antennas of the OpenTheremin V4. Adjust a simulated pitch and volume signal, hear a note and follow the hardware and Arduino firmware.">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f7f1;--ink:#1c1c1b;--sub:#50514d;--line:#cbc9c1;--mono:Consolas,"Liberation Mono",monospace;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+header,main,footer{width:min(90%,1240px);margin:auto}
+header,footer,.brand,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{min-height:81px;border-bottom:1px solid;font-size:15px;font-weight:bold;letter-spacing:-.4px}
+.brand b{font-size:25px;letter-spacing:-1.5px}
+.brand span{font-weight:400;color:var(--sub)}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #396bd8;outline-offset:4px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:5%;padding:clamp(42px,5vw,80px) 0}
+.hero svg{display:block;border-radius:12px;width:100%;height:auto}
+.tag,small,.label,.metric{font:600 12px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.tag:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:9px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(66px,7.3vw,102px);letter-spacing:-.077em;line-height:.92;margin:22px 0 24px}
+h1 span{color:var(--accent)}
+p{font-size:17px;line-height:1.55;color:var(--sub);max-width:65ch}
+.hero p{max-width:45ch;font-size:clamp(17px,1.55vw,21px);line-height:1.42;letter-spacing:-.4px}
+.actions{justify-content:flex-start;margin-top:24px;gap:10px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);border:1px solid transparent;padding:13px 19px;border-radius:32px;font:600 15px/1.25 Arial,sans-serif;cursor:pointer;min-height:46px}
+.outline{background:transparent;color:inherit;border-color:var(--line)}
+button:hover,.btn:hover{background:var(--accent);color:var(--ink);text-decoration:none;border-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+.lab,.journal,.end{border-top:1px solid var(--ink);padding:45px 0}
+.intro,.journal,.end{display:grid;grid-template-columns:30% 1fr;gap:8%;align-items:start}
+h2{font-size:clamp(34px,3.4vw,48px);letter-spacing:-.056em;line-height:1.02}
+.intro{margin-bottom:28px}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:32px}
+small{display:inline-block;padding:4px 9px;background:var(--tint);border-radius:4px}
+h3{font-size:clamp(24px,2.25vw,32px);letter-spacing:-.046em;line-height:1.12;margin:15px 0 10px}
+article a,.end p a{font-size:15px;display:inline-block;font-weight:600;margin:14px 16px 0 0;letter-spacing:-.2px}
+p a{text-decoration:underline;text-underline-offset:3px}
+.note{font-size:14px;line-height:1.5}
+code{font: .92em var(--mono);color:inherit;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:25px 0 45px;color:var(--sub);font-size:14px}
+@media(max-width:860px){
+.hero,.intro,.journal,.end{grid-template-columns:1fr;gap:24px}
+.hero p{max-width:55ch}h1{font-size:clamp(55px,14vw,94px)}
+.journal,.lab,.end{padding:32px 0}.intro{gap:14px;margin-bottom:22px}
+header{min-height:65px;font-size:14px}.brand{gap:7px}.brand b{font-size:21px}.hero{padding:36px 0}p{font-size:16px}.actions{margin-top:19px}
+}
+@media(max-width:390px){.brand span{font-size:12px}header{gap:6px;font-size:13px}.tag{letter-spacing:0}button,.btn{font-size:14px;padding:12px 15px}}
+:root{--accent:#fb6337;--tint:#ffab84}
+h1{font-size:clamp(48px,5.97vw,83px)}
+.console{display:grid;grid-template-columns:33% 1fr;gap:6%;padding:clamp(24px,3.5vw,48px);background:#1b211f;color:#fff8ec;border-radius:14px;margin-bottom:14px}
+.console button{background:#ff976b;color:#151b17}.console .outline{background:none;color:#fff8ec;border-color:#848987}
+.console button:hover{background:#fff8ec;color:#151b17}
+.console :focus-visible{outline-color:#ffdda7}
+.controls{display:grid;gap:22px;align-content:center}
+.controls .actions{margin:0}
+.controls label{font-size:19px;font-weight:600;letter-spacing:-.6px}
+.controls output{font:600 17px var(--mono);color:#ffb18a}
+#volumeOut{color:#98e8be}
+input{display:block;margin:6px 0;width:100%;height:32px;cursor:pointer;accent-color:#ff966a}
+#volume{accent-color:#90e6b7}
+.ends,#notice{color:#c3c9c4;font-size:13px}
+#notice{margin-top:-10px}
+.scope{font:600 14px var(--mono);color:#ff9869}
+.scope:nth-child(2){color:#8ce2b1}
+.scope:nth-child(3){color:#ffdf8a}
+.scope svg{display:block;width:100%;height:66px;background:linear-gradient(90deg,#ffffff12 1px,transparent 1px) 0 0 / 12.5% 100%;margin:5px 0 13px}
+.math{margin:18px 0 8px;padding:15px;background:#eeede5;border-radius:7px}
+.math div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:4px 0}
+.math strong{font:600 clamp(14px,1.4vw,18px)/1.5 var(--mono)}
+.credit{margin-top:20px}.end .credit a{font-size:inherit;font-weight:500;margin:0;display:inline}
+@media(max-width:860px){h1{font-size:min(13vw,83px)}.console{grid-template-columns:1fr;gap:28px}.controls{gap:14px}.scope{font-size:13px}.scope svg{height:54px}}
+@media(max-width:420px){.console{padding:19px 15px}.scope .row{font-size:12px;gap:5px}.math{padding:11px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b> <span>/ &nbsp; Browser Studio</span></a><a href="https://github.com/fantuz/OpenThereminV4">GitHub ↗</a></header>
+<main>
+<section class="hero">
+<div><div class="tag">Instrument guide · Open hardware</div>
+<h1>OpenTheremin<br>V4<span>.</span></h1>
+<p>Play a note without touching the instrument. One hand sets the pitch, the other shapes the volume. Follow both signals from the antennas to the speaker.</p>
+<div class="actions"><a class="btn" href="#signal">Try the signals ↓</a><a class="btn outline" href="#board">Inside the V4</a></div></div>
+<svg viewBox="0 0 600 405" role="img" aria-labelledby="instrument-title instrument-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="instrument-title">Two antennas and the V4 control board</title>
+<desc id="instrument-desc">A flat volume loop reaches left of the board. A vertical pitch rod rises on the right. Concentric arcs suggest the two sensing fields.</desc>
+<defs>
+ <pattern id="dots" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="2" cy="2" r="1" opacity=".24"/></pattern>
+ <g id="knob"><circle cx="2" cy="3" r="14" fill="#14372f"/><circle r="14" fill="#fff7df"/><circle r="11" fill="#222622"/><path d="M0 -12V-3" stroke="#fff7df" stroke-width="2"/></g>
+ <g id="ic"><path d="M-15 -19H15 M-15 -14H15 M-15 -9H15 M-15 -4H15 M-15 1H15 M-15 6H15 M-15 11H15 M-15 16H15" stroke="#efe8c5" stroke-width="3"/><rect x="-11" y="-23" width="22" height="43" rx="2" fill="#20231e"/><circle cx="-6" cy="-19" r="1.8" fill="#f8edbe"/></g>
+ <g id="lugs"><rect width="9" height="14" x="0" y="0" rx="2" fill="#e5ca86"/><rect width="9" height="14" x="11" y="0" rx="2" fill="#e5ca86"/></g>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="2" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="600" height="405" fill="#ff956e"/>
+<circle cx="442" cy="166" r="244" fill="#ff6741"/>
+<circle cx="120" cy="265" r="154" fill="#ffbd7f"/>
+<rect width="600" height="405" fill="url(#dots)"/>
+<g fill="none" stroke="#fff3ce" stroke-width="1.6" opacity=".85">
+<rect x="386" y="108" width="68" height="116" rx="34"/>
+<rect x="367" y="89" width="106" height="154" rx="53"/>
+<rect x="346" y="68" width="148" height="196" rx="74"/>
+<rect x="323" y="45" width="194" height="242" rx="97"/>
+<rect x="298" y="20" width="244" height="292" rx="122"/>
+<rect x="271" y="-7" width="298" height="346" rx="149"/>
+<rect x="242" y="-36" width="356" height="404" rx="178"/>
+<ellipse cx="139" cy="242" rx="126" ry="50"/>
+<ellipse cx="139" cy="242" rx="142" ry="66"/>
+<ellipse cx="139" cy="242" rx="158" ry="82"/>
+<ellipse cx="139" cy="242" rx="174" ry="98"/>
+<ellipse cx="139" cy="242" rx="190" ry="114"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+ <path d="M258 259H111C26 259 26 216 111 216H185Q221 216 221 235V242H258M388 242H420V62" stroke="#22231f" stroke-width="12"/>
+ <path d="M258 257H111C30 257 30 214 111 214H185Q223 214 223 235V240H258M388 240H418V62" stroke="#fff2d5" stroke-width="3.5"/>
+</g>
+<path d="M313 309V418H344V309" fill="#262924"/><path d="M321 309V418" stroke="#f9cd94" stroke-width="3"/>
+<rect x="284" y="320" width="81" height="41" rx="7" fill="#272923"/>
+<g stroke="#482f24" stroke-width="1.5"><rect x="238" y="227" width="33" height="51" rx="4" fill="#edd59b"/><rect x="368" y="227" width="33" height="29" rx="4" fill="#edd59b"/></g>
+<rect x="251" y="182" width="139" height="177" rx="8" fill="#192920" stroke="#1a221c" stroke-width="3"/>
+<rect x="248" y="177" width="139" height="175" rx="8" fill="#206757" stroke="#18251d" stroke-width="3"/>
+<path d="M261 192H372V322H326V335H260Z M298 189V229H359V278H277V251H293 M319 181V206H366V215H351 M316 275V309H356V335" fill="none" stroke="#8cbd99" stroke-width="1.6"/>
+<use href="#knob" transform="translate(277 211) rotate(-31)"/><use href="#knob" transform="translate(317 211) rotate(28)"/><use href="#knob" transform="translate(358 211) rotate(64)"/><use href="#knob" transform="translate(317 253) rotate(-84)"/>
+<g fill="#f4f0d1" font-family="Arial" font-weight="bold"><text x="266" y="302" font-size="10">OPEN</text><text x="266" y="314" font-size="10">THEREMIN</text><text x="267" y="337" font-size="23">V4</text></g>
+<use href="#ic" transform="translate(347 309) rotate(34)"/><use href="#ic" transform="translate(275 256) scale(.75)"/>
+<use href="#lugs" transform="translate(347 238)"/><use href="#lugs" transform="translate(304 280) scale(.7)"/>
+<circle cx="317" cy="328" r="10" fill="#d7bb7f"/><circle cx="317" cy="328" r="6" fill="#236c54"/>
+<g fill="#171c18" stroke="#e8c584" stroke-width="3"><circle cx="259" cy="188" r="4"/><circle cx="375" cy="188" r="4"/><circle cx="259" cy="339" r="4"/><circle cx="375" cy="339" r="4"/></g>
+<g fill="#23221f"><rect x="41" y="151" width="155" height="33" rx="16"/><rect x="251" y="66" width="144" height="33" rx="16"/></g>
+<g font-size="15" font-family="monospace" fill="#fff8dc" font-weight="bold"><text x="57" y="173">A / VOLUME LOOP</text><text x="265" y="88">B / PITCH ROD</text></g>
+<path d="M104 184V211 M395 83H417" stroke="#21211e" stroke-width="2.5"/>
+<rect width="600" height="405" filter="url(#paper)" opacity=".13" style="mix-blend-mode:multiply"/>
+</svg>
+</section>
+<section class="lab" id="signal">
+<div class="intro"><h2>Two hands,<br>one note</h2><p>Bring the pitch hand closer to raise the note. Lift the volume hand away from the loop to let it ring. The first two traces show what the board measures. The third shows what you hear.</p></div>
+<div class="console">
+<div class="controls">
+ <div><div class="row"><label for="pitch">Pitch hand</label><output id="pitchOut" for="pitch"></output></div>
+ <input id="pitch" type="range" min="0" max="100" value="50">
+ <div class="row ends"><span>Far</span><span>Near the rod</span></div></div>
+ <div><div class="row"><label for="volume">Volume hand</label><output id="volumeOut" for="volume"></output></div>
+ <input id="volume" type="range" min="0" max="100" value="65">
+ <div class="row ends"><span>Near the loop</span><span>Far</span></div></div>
+ <div class="actions"><button id="listen" type="button" aria-pressed="false">▶ Play tone</button><button class="outline" id="reset" type="button">Reset</button></div>
+ <div id="notice" role="status">Audio is off. Start with low speaker volume.</div>
+</div>
+<div class="signals">
+<div class="scope"><div class="row"><span>B · Pitch difference</span><span id="pitchBeatValue"></span></div><svg viewBox="0 0 640 68" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H640" stroke="#a6aca5" opacity=".24"/><path id="pitchBeat" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="scope"><div class="row"><span>A · Volume difference</span><span id="volBeatValue"></span></div><svg viewBox="0 0 640 68" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H640" stroke="#a6aca5" opacity=".24"/><path id="volBeat" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="scope"><div class="row"><span>Audio output</span><span id="toneValue"></span></div><svg viewBox="0 0 640 68" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H640" stroke="#a6aca5" opacity=".24"/><path id="tone" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="ends row"><span>0 ms</span><span>4 ms</span><span>8 ms</span></div>
+</div>
+</div>
+<p class="note">Illustrative model with the V4 reference frequencies. Hand positions and response curves are simulated. The browser plays a sine wave through Web Audio. No hardware or microphone is needed.</p>
+<noscript>Enable JavaScript to adjust the signals and hear the tone.</noscript>
+</section>
+<section class="journal" id="board">
+<h2>Inside the V4</h2>
+<div>
+<article><small>01 / Antennas</small><h3>Hands change capacitance</h3>
+<p>Each hand and its antenna act a little like the plates of a capacitor. Moving closer adds capacitance and lowers the frequency of a sensing oscillator. The firmware turns those small shifts into two different controls. The pitch rod sets the note and the volume loop lets you silence it.</p>
+<a href="https://github.com/fantuz/OpenThereminV4/blob/main/Electronics/OpenThereminV45_Schematic.pdf">Circuit schematic ↗</a>
+<a href="https://github.com/fantuz/OpenThereminV4/tree/main/Electronics">Board files ↗</a></article>
+<article><small>02 / Heterodyning</small><h3>Measure the difference</h3>
+<p>Each channel compares its changing oscillator with a fixed reference. The difference frequency is slow enough for the microcontroller to follow. The V4 calibration code targets a 700 Hz separation on each channel.</p>
+<div class="math"><div>Pitch <strong id="pitchEq"></strong></div><div>Volume <strong id="volEq"></strong></div></div>
+<p class="note">Reference minus sensing frequency, in hertz. Move the hand sliders to change the example.</p>
+<a href="https://github.com/fantuz/OpenThereminV4/blob/main/Software/Open_Theremin_V4/calibration.cpp">Calibration code ↗</a></article>
+<article><small>03 / Synthesis</small><h3>Give the note its voice</h3>
+<p>The ATmega328P filters and maps the two measurements. Pitch controls how quickly it steps through a stored waveform. Volume scales each sample. The firmware includes eight wavetables, and a digital-to-analog converter produces the audio signal. Separate control-voltage outputs can drive other instruments.</p>
+<a href="https://github.com/fantuz/OpenThereminV4/blob/main/Software/Open_Theremin_V4/ihandlers.cpp">Waveforms and timing ↗</a>
+<a href="https://github.com/fantuz/OpenThereminV4/blob/main/Software/Open_Theremin_V4/Open_Theremin_V4.ino">Arduino sketch ↗</a></article>
+</div></section>
+<section class="end"><h2>Play beyond the guide</h2><div>
+<p>Explore the V4 MIDI monitor, or turn a phone into a touch and tilt controller with OpenTheremin Bridge.</p>
+<div class="actions"><a class="btn" href="https://fantuznet.github.io/OpenTheremin_V4_with_MIDI/">V4 MIDI monitor ↗</a><a class="btn outline" href="https://fantuz.github.io/OpenTheremin-Bridge/">OpenTheremin Bridge →</a></div>
+<p class="credit note">Based on the <a href="https://www.gaudi.ch/OpenTheremin/">OpenTheremin project</a> by <a href="https://github.com/GaudiLabs/OpenThereminV4">GaudiLabs</a>. This guide follows the hardware and firmware in the fantuz fork.</p></div>
+</section>
+</main>
+<footer><a href="https://fantuz.github.io/">← Browser Studio</a><a href="https://github.com/fantuz/OpenThereminV4">fantuz / OpenThereminV4 ↗</a></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let context, oscillator, gain, playing = false, hz, level;
+const fmt = n => n.toLocaleString("en-US");
+function graph(id, frequency, amplitude, label) {
+  const points = [];
+  for (let x = 0; x <= 640; x++) {
+    const y = 34 - 29 * amplitude * Math.sin(2 * Math.PI * frequency * .008 * x / 640);
+    points.push(x + " " + y.toFixed(2));
+  }
+  $(id).setAttribute("d", "M" + points.join(" L"));
+  $(id + "Value").textContent = label;
+}
+function sound() {
+  if (!context) return;
+  oscillator.frequency.setTargetAtTime(hz, context.currentTime, .018);
+  gain.gain.setTargetAtTime(playing ? .085 * level : 0, context.currentTime, .015);
+}
+function update(){
+  const pitch = Number($("pitch").value), volume = Number($("volume").value);
+  const a = 700 + 10 * pitch, b = 700 + 10 * (100 - volume);
+  hz = 110 * 2 ** (pitch / 25);
+  level = volume / 100;
+  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
+  const note = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"][midi % 12] + (Math.floor(midi/12)-1);
+  $("pitchOut").textContent = hz.toFixed(1) + " Hz";
+  $("volumeOut").textContent = volume + "%";
+  $("pitch").setAttribute("aria-valuetext", pitch + "% close, " + hz.toFixed(1) + " Hz");
+  $("volume").setAttribute("aria-valuetext", volume + "% volume");
+  graph("pitchBeat", a, .87, fmt(a) + " Hz");
+  graph("volBeat", b, .87, fmt(b) + " Hz");
+  graph("tone", hz, level, "≈ " + note + " · " + volume + "%");
+  $("pitchEq").textContent = "500,000 − " + fmt(500000-a) + " = " + fmt(a);
+  $("volEq").textContent = "460,800 − " + fmt(460800-b) + " = " + fmt(b);
+  sound();
+}
+function play(on) {
+  playing = on;
+  $("listen").setAttribute("aria-pressed", String(on));
+  $("listen").textContent = on ? "■ Stop tone" : "▶ Play tone";
+  $("notice").textContent = on ? "Tone on. Lower the volume hand to mute." : "Audio is off. Start with low speaker volume.";
+  if (on) { sound(); return; }
+  if (!context) return;
+  // Fade out the old graph before releasing it. A new press can already
+  // create its own graph while this one finishes.
+  const retiring = context;
+  const release = () => retiring.close().catch(() => {});
+  if (retiring.state === "running" && oscillator && gain && !document.hidden) {
+    gain.gain.setTargetAtTime(0, retiring.currentTime, .008);
+    oscillator.onended = release;
+    oscillator.stop(retiring.currentTime + .06);
+  } else release();
+  context = oscillator = gain = null;
+}
+$("listen").addEventListener("click", async () => {
+  if (playing) { play(false); return; }
+  let active;
+  try {
+    active = context = new (window.AudioContext || window.webkitAudioContext)();
+    oscillator = context.createOscillator();
+    gain = context.createGain();
+    gain.gain.value = 0;
+    oscillator.frequency.value = hz;
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    play(true);
+    await active.resume();
+  } catch {
+    if (active && active !== context) return;
+    play(false);
+    $("notice").textContent = "Audio is unavailable here. You can still explore the signals.";
+  }
+});
+$("reset").addEventListener("click", () => {
+  play(false); $("pitch").value = 50; $("volume").value = 65; update();
+});
+for(const id of ["pitch","volume"]) $(id).addEventListener("input", update);
+document.addEventListener("visibilitychange", () => { if (document.hidden) play(false); });
+window.addEventListener("pagehide", () => play(false));
+update();
+</script>
+</body>
+</html>
